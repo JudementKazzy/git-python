@@ -50,6 +50,30 @@ def main():
                 _, name = mode.split()
                 print(name.decode("utf-8"))
                 tree_data = tree_data[20:]
+    elif command == 'write-tree':
+        entries = []
+        for item in os.listdir('.'):
+            if item == '.git':
+                continue
+            with open(item, "rb") as f:
+                content = f.read()
+                header = f"blob {len(content)}\0".encode('utf-8')
+                store = header + content
+                import hashlib
+                sha1_name = hashlib.sha1(store).hexdigest()
+                entry = f"100644 {item}\0".encode('utf-8') + bytes.fromhex(sha1_name)
+                entries.append(entry)
+        tree_content = b''.join(entries)
+        tree_header = f"tree {len(tree_content)}\0".encode('utf-8')
+        tree_store = tree_header + tree_content
+        sha1_tree = zlib.compress(tree_store)
+        sha1_tree_name = hashlib.sha1(tree_store).hexdigest()
+        dir_name = sha1_tree_name[:2]
+        file_name = sha1_tree_name[2:]
+        os.makedirs(os.path.join(".git", "objects", dir_name), exist_ok=True)
+        with open(os.path.join(".git", "objects", dir_name, file_name), "wb") as obj_file:
+            obj_file.write(sha1_tree)
+        sys.stdout.write(sha1_tree_name)
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
