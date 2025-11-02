@@ -24,7 +24,7 @@ def main():
         os.chdir(file_dir)
         with open(file_name, "rb") as f:
             content = f.read()
-            content = zlib.decompress(content)
+            content = zlib.decompress(content).decode('utf-8')
             content = content.split('\0')[1]
             print(str(content))
     else:
