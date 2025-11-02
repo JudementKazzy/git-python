@@ -27,7 +27,7 @@ def main():
             content = zlib.decompress(content)
             print(content)
             content = content.split(b"\x00", 1)[1]
-            print(content)
+            print(str(content))
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
