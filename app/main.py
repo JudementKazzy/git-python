@@ -11,51 +11,59 @@ def main():
     command = sys.argv[1]
 
 
-    def blob():
-                with open(file_path, "rb") as f:
-                    content = f.read()
-                    header = f"blob {len(content)}\0".encode('utf-8')
-                    store = header + content
-                    sha1 = zlib.compress(store)
-                    import hashlib
-                    sha1_name = hashlib.sha1(store).hexdigest()
-                    dir_name = sha1_name[:2]
-                    file_name = sha1_name[2:]
-                    os.makedirs(os.path.join(".git", "objects", dir_name), exist_ok=True)
-                    with open(os.path.join(".git", "objects", dir_name, file_name), "wb") as obj_file:
-                        obj_file.write(sha1)
-                    return sha1_name
+    def blob(file_path):
+        with open(file_path, "rb") as f:
+            content = f.read()
+            header = f"blob {len(content)}\0".encode('utf-8')
+            store = header + content
+            sha1 = zlib.compress(store)
+            import hashlib
+            sha1_name = hashlib.sha1(store).hexdigest()
+            dir_name = sha1_name[:2]
+            file_name = sha1_name[2:]
+            os.makedirs(os.path.join(".git", "objects", dir_name), exist_ok=True)
+            with open(os.path.join(".git", "objects", dir_name, file_name), "wb") as obj_file:
+                obj_file.write(sha1)
+            return sha1_name
     
     def write_tree():
         entries = []
         dir = os.getcwd()
         for item in os.listdir(dir):
-            global file_path 
-            file_path= os.path.join(dir, item)
+            file_path = os.path.join(dir, item)
+            if item == ".git":
+                continue
             if os.path.isfile(file_path):
-                blob()
-                sha1_name = blob()
+                sha1_name = blob(file_path)
                 entries.append(f"100644 {item}\0".encode('utf-8') + bytes.fromhex(sha1_name))
-            if os.path.isdir(file_path) and item != ".git":
+            elif os.path.isdir(file_path):
                 os.chdir(file_path)
                 tree_sha1 = write_tree()
-                entries.append(f"40000 {item}\0".encode('utf-8') + bytes.fromhex(tree_sha1))
                 os.chdir(dir)
-            if os.path.isdir(file_path) and item == ".git":
-                continue
+                if tree_sha1:  # Only append if we got a valid hash
+                    entries.append(f"40000 {item}\0".encode('utf-8') + bytes.fromhex(tree_sha1))
+
+        if not entries:  # If directory is empty, return None
+            return None
+
+        # Sort entries to match Git's behavior
+        entries.sort()
+        
         tree_content = b"".join(entries)
         header = f"tree {len(tree_content)}\0".encode('utf-8')
         store = header + tree_content
         os_sha1 = zlib.compress(store)
+        
         import hashlib
         sha1_name = hashlib.sha1(store).hexdigest()
         dir_name = sha1_name[:2]
         file_name = sha1_name[2:]
+        
         os.makedirs(os.path.join(".git", "objects", dir_name), exist_ok=True)
         with open(os.path.join(".git", "objects", dir_name, file_name), "wb") as obj_file:
             obj_file.write(os_sha1)
-            sys.stdout.write(sha1_name)
-
+        
+        return sha1_name
 
         
 
@@ -101,6 +109,7 @@ def main():
                 tree_data = tree_data[20:]
     elif command == 'write-tree':
         write_tree()
+        sys.stdout.write(write_tree())
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
