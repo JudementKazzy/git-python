@@ -42,7 +42,7 @@ def main():
                 obj_file.write(sha1)
             sys.stdout.write(sha1_name) 
     elif command == 'ls-tree':
-        with open(f".git/objects/{hash[:2]}/{hash[2:]}", "rb") as f:
+        with open(f".git/objects/{sys.argv[3][:2]}/{sys.argv[3][2:]}", "rb") as f:
             data = zlib.decompress(f.read())
             _, tree_data = data.split(b"\x00", maxsplit=1)
             while tree_data:
