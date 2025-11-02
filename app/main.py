@@ -12,7 +12,7 @@ def main():
 
 
     def blob():
-                with open(sys.argv[3], "rb") as f:
+                with open(file_path, "rb") as f:
                     content = f.read()
                     header = f"blob {len(content)}\0".encode('utf-8')
                     store = header + content
@@ -30,7 +30,8 @@ def main():
         entries = []
         dir = os.getcwd()
         for item in os.listdir(dir):
-            file_path = os.path.join(dir, item)
+            global file_path 
+            file_path= os.path.join(dir, item)
             if os.path.isfile(file_path):
                 blob()
                 sha1_name = blob()
