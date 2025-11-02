@@ -1,5 +1,6 @@
 import sys
 import os
+import zlib
 
 
 def main():
@@ -23,6 +24,8 @@ def main():
         os.chdir(file_dir)
         with open(file_name, "rb") as f:
             content = f.read()
+            content = zlib.decompress(content)
+            print(content)
             content = content.split(b"\x00", 1)[1]
             print(content)
     else:
