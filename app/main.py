@@ -27,6 +27,20 @@ def main():
             content = zlib.decompress(content).decode('utf-8')
             content = content.split('\0')[1].split('\n', 1)[0]
             sys.stdout.write(content)
+    elif command == "hash-object":
+        with open(sys.argv[3], "rb") as f:
+            content = f.read()
+            header = f"blob {len(content)}\0".encode('utf-8')
+            store = header + content
+            sha1 = zlib.compress(store)
+            import hashlib
+            sha1_name = hashlib.sha1(store).hexdigest()
+            dir_name = sha1_name[:2]
+            file_name = sha1_name[2:]
+            os.makedirs(os.path.join(".git", "objects", dir_name), exist_ok=True)
+            with open(os.path.join(".git", "objects", dir_name, file_name), "wb") as obj_file:
+                obj_file.write(sha1)
+            sys.stdout.write(sha1_name) 
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
