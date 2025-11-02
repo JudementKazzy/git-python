@@ -8,9 +8,7 @@ def main():
 
     
     command = sys.argv[1]
-    command_parts = command.split(" ")
-    print(command_parts)
-    print(f"Command received: {command}")
+
     if command == "init":
         os.mkdir(".git")
         os.mkdir(".git/objects")
@@ -18,13 +16,15 @@ def main():
         with open(".git/HEAD", "w") as f:
             f.write("ref: refs/heads/main\n")
         print("Initialized git directory")
-    elif len(command_parts) == 4:
-        if command_parts[1] == 'cat-file' and command_parts[2] == '-p':
-            os.chdir(f".git/objects/{command_parts[3][0:2]}")
-            with open(command_parts[3][2:], "r") as f:
-                text = f.read()
-                text = text.split("\0")[1]
-                print(text)
+    elif sys.argv[1] == "cat-file":
+        os.chdir(".git/objects")
+        file_dir = sys.argv[3][:2]
+        file_name = sys.argv[3][2:]
+        os.chdir(file_dir)
+        with open(file_name, "rb") as f:
+            content = f.read()
+            content = content.split('\0')[1]
+            print(content)
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
