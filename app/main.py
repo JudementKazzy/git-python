@@ -42,17 +42,14 @@ def main():
                 obj_file.write(sha1)
             sys.stdout.write(sha1_name) 
     elif command == 'ls-tree':
-        with open('.git/objects/' + sys.argv[3][:2] + '/' + sys.argv[3][2:], 'rb') as f:
-            content = f.read()
-            content = zlib.decompress(content)
-            content = content.split(b'\x00',maxsplit=1)[1]
-            lines = content.split(b'\x00',maxsplit=1)
-            i = -1
-            for line in lines:
-                i = i + 1
-                parts = line[i].split().decode('utf-8')
-                name = parts[3]   
-        pass
+        with open(f".git/objects/{hash[:2]}/{hash[2:]}", "rb") as f:
+            data = zlib.decompress(f.read())
+            _, tree_data = data.split(b"\x00", maxsplit=1)
+            while tree_data:
+                mode, tree_data = tree_data.split(b"\x00", maxsplit=1)
+                _, name = mode.split()
+                print(name.decode("utf-8"))
+                tree_data = tree_data[20:]
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
