@@ -44,14 +44,14 @@ def main():
     elif command == 'ls-tree':
         with open('.git/objects/' + sys.argv[3][:2] + '/' + sys.argv[3][2:], 'rb') as f:
             content = f.read()
-            content = zlib.decompress(content).decode('utf-8')
-            content = content.split('\0')[1]
-            lines = content.split('\n')
+            content = zlib.decompress(content)
+            content = content.split(b'\x00',maxsplit=1)[1]
+            lines = content.split(b'\x00',maxsplit=1)
+            i = -1
             for line in lines:
-                if line:
-                    parts = line.split(' ')
-                    name = parts[3]
-                    print(f"{name}")
+                i = i + 1
+                parts = line[i].split().decode('utf-8')
+                name = parts[3]   
         pass
     else:
         raise RuntimeError(f"Unknown command #{command}")
