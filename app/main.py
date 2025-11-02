@@ -9,6 +9,7 @@ def main():
     
     command = sys.argv[1]
     command_parts = command.split(" ")
+    print(command_parts)
     if command == "init":
         os.mkdir(".git")
         os.mkdir(".git/objects")
