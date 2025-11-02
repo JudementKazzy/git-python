@@ -23,7 +23,7 @@ def main():
         os.chdir(file_dir)
         with open(file_name, "rb") as f:
             content = f.read()
-            content = content.split('\0')[1]
+            content = content.split(b"\x00", 1)[1]
             print(content)
     else:
         raise RuntimeError(f"Unknown command #{command}")
