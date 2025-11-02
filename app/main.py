@@ -26,7 +26,7 @@ def main():
             content = f.read()
             content = zlib.decompress(content).decode('utf-8')
             content = content.split('\0')[1].split('\n', 1)[0]
-            print(str(content))
+            sys.stdout.write(content)
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
