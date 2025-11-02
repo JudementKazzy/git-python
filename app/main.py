@@ -25,7 +25,7 @@ def main():
         with open(file_name, "rb") as f:
             content = f.read()
             content = zlib.decompress(content).decode('utf-8')
-            content = content.split('\0')[1]
+            content = content.split('\0')[1].split('\n', 1)[0]
             print(str(content))
     else:
         raise RuntimeError(f"Unknown command #{command}")
