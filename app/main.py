@@ -111,28 +111,45 @@ def main():
         write_tree()
         sys.stdout.write(write_tree())
     elif command == "commit-tree":
-        tree_sha1 = sys.argv[2]
-        parent_sha1 = sys.argv[4] if len(sys.argv) > 5 else None
+        # parse args: ./your_program.sh commit-tree <tree_sha> -p <commit_sha> -m <message>
+        tree_sha1 = sys.argv[2] if len(sys.argv) > 2 else None
+        parent_sha1 = None
+        message = ""
+        i = 3
+        while i < len(sys.argv):
+            if sys.argv[i] == "-p" and i + 1 < len(sys.argv):
+                parent_sha1 = sys.argv[i + 1]
+                i += 2
+            elif sys.argv[i] == "-m" and i + 1 < len(sys.argv):
+                message = sys.argv[i + 1]
+                i += 2
+            else:
+                i += 1
+
         author = "Your Name <your@gmail.com>"
-        message = sys.argv[6] if sys.argv[5] == "-m" else None
-        import time
+        import time, hashlib
         timestamp = int(time.time())
-        commit_content = f"tree {tree_sha1}\n"
+
+        parts = [f"tree {tree_sha1}"]
         if parent_sha1:
-            commit_content += f"parent {parent_sha1}\n"
-        commit_content += f"author {author} {timestamp} +0000\n"
-        commit_content += f"committer {author} {timestamp} +0000\n\n"
-        commit_content += f"{message}\n"
-        header = f"commit {len(commit_content)}\0".encode('utf-8')
-        store = header + commit_content.encode('utf-8')
-        sha1 = zlib.compress(store)
-        import hashlib
+            parts.append(f"parent {parent_sha1}")
+        parts.append(f"author {author} {timestamp} +0000")
+        parts.append(f"committer {author} {timestamp} +0000")
+        commit_content = "\n".join(parts) + "\n\n" + message + "\n"
+
+        header = f"commit {len(commit_content)}\0".encode("utf-8")
+        store = header + commit_content.encode("utf-8")
+        compressed = zlib.compress(store)
         sha1_name = hashlib.sha1(store).hexdigest()
+
         dir_name = sha1_name[:2]
         file_name = sha1_name[2:]
         os.makedirs(os.path.join(".git", "objects", dir_name), exist_ok=True)
         with open(os.path.join(".git", "objects", dir_name, file_name), "wb") as obj_file:
-            obj_file.write(sha1)
+            obj_file.write(compressed)
+
+        # print only the 40-char SHA as required
+        sys.stdout.write(sha1_name)
     else:
         raise RuntimeError(f"Unknown command #{command}")
 
